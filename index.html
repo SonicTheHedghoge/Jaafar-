@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAAFAR | Meubles d'Art</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'black-rich': '#0a0a0a',
+                        'charcoal': '#121212',
+                        'cream': '#F5F5F0',
+                        'gold': '#D4AF37',
+                        'rust': '#8B4513'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script defer src="https://unpkg.com/@studio-freight/lenis@1.0.29/dist/lenis.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            background-color: #0a0a0a; 
+            color: #F5F5F0; 
+            overflow-x: hidden; 
+            cursor: auto; 
+        }
+        
+        /* Only hide cursor on mouse devices */
+        @media (pointer: fine) {
+            body { cursor: none; }
+        }
+
+        /* CUSTOM CURSOR */
+        #cursor {
+            position: fixed; top: 0; left: 0; width: 12px; height: 12px; 
+            background: #D4AF37; border-radius: 50%; 
+            pointer-events: none; z-index: 9999; transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+            display: none; 
+        }
+        #cursor-ring {
+            position: fixed; top: 0; left: 0; width: 40px; height: 40px; 
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; 
+            pointer-events: none; z-index: 9998; transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background 0.3s;
+            display: none; 
+        }
+        body.hovering #cursor-ring { width: 80px; height: 80px; background: rgba(212, 175, 55, 0.1); border-color: transparent; }
+
+        /* REVEALS & ANIMATIONS */
+        .line-reveal { overflow: hidden; }
+        .line-reveal span { 
+            display: block; 
+            transform: translateY(100%); 
+            will-change: transform;
+        }
+        
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; }
+
+        /* MOBILE MENU */
+        .mobile-menu { transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1); }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-black">
+
+    <div id="cursor"></div>
+    <div id="cursor-ring"></div>
+
+    <div id="loader" class="fixed inset-0 bg-black z-[100] flex items-center justify-center flex-col">
+        <div class="line-reveal overflow-hidden">
+            <h1 class="font-serif text-5xl md:text-8xl text-cream"><span>JAAFAR</span></h1>
+        </div>
+        <div class="w-48 h-[1px] bg-white/20 mt-8 relative overflow-hidden">
+            <div id="loader-bar" class="absolute top-0 left-0 h-full w-full bg-gold -translate-x-full"></div>
+        </div>
+    </div>
+
+    <div id="mobile-menu" class="fixed inset-0 bg-black z-40 transform translate-x-full mobile-menu flex flex-col justify-center items-center">
+        <div class="flex flex-col gap-8 text-center">
+            <a href="#collection" class="menu-link font-serif text-4xl text-cream hover:text-gold transition">Collection</a>
+            <a href="#atelier" class="menu-link font-serif text-4xl text-cream hover:text-gold transition">Savoir-Faire</a>
+            <a href="#contact" class="menu-link font-serif text-4xl text-cream hover:text-gold transition">Contact</a>
+        </div>
+        <button id="close-menu" class="absolute top-10 right-10 text-white hover-trigger text-sm uppercase tracking-widest">Fermer</button>
+    </div>
+
+    <nav class="fixed top-0 w-full p-6 md:p-10 flex justify-between items-center z-50 mix-blend-difference">
+        <div class="font-serif text-2xl tracking-widest font-bold z-50">JAAFAR.</div>
+        
+        <div class="hidden md:flex gap-12 text-xs uppercase tracking-[0.2em] font-light">
+            <a href="#collection" class="hover-trigger hover:text-gold transition-colors duration-300">Collection</a>
+            <a href="#atelier" class="hover-trigger hover:text-gold transition-colors duration-300">Savoir-Faire</a>
+            <a href="#contact" class="hover-trigger hover:text-gold transition-colors duration-300">Contact</a>
+        </div>
+
+        <button id="open-menu" class="md:hidden w-8 h-8 flex flex-col justify-center gap-1.5 hover-trigger z-50 group">
+            <div class="w-full h-[1px] bg-white transition-all group-hover:w-2/3"></div>
+            <div class="w-2/3 h-[1px] bg-white ml-auto transition-all group-hover:w-full"></div>
+        </button>
+    </nav>
+
+    <main>
+        <header class="relative h-screen w-full overflow-hidden flex items-center justify-center px-6">
+            <div class="absolute inset-0 z-0 opacity-60">
+                <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=2600&auto=format&fit=crop" 
+                     class="w-full h-full object-cover scale-110 will-change-transform" id="hero-img" alt="Luxury Interior">
+                <div class="absolute inset-0 bg-black/40"></div>
+            </div>
+
+            <div class="relative z-10 text-center text-cream mix-blend-screen">
+                <p class="font-sans text-xs md:text-sm uppercase tracking-[0.5em] mb-6 opacity-0 translate-y-8" id="hero-sub">Haute Facture</p>
+                <h1 class="font-serif text-[15vw] leading-[0.85] tracking-tight">
+                    <div class="line-reveal"><span class="block">DESIGN</span></div>
+                    <div class="line-reveal"><span class="block italic text-gold">INTEMPOREL</span></div>
+                </h1>
+                <div class="mt-12 opacity-0 translate-y-8" id="hero-btn">
+                    <a href="#collection" class="hover-trigger border border-white/30 px-10 py-4 text-xs uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-500">
+                        Découvrir
+                    </a>
+                </div>
+            </div>
+            
+            <div class="absolute bottom-10 left-0 w-full px-10 flex justify-between text-[10px] uppercase tracking-widest text-white/50">
+                <span>Tunisie • Est. 2020</span>
+                <span class="animate-bounce">Scroll ↓</span>
+            </div>
+        </header>
+
+        <section class="py-32 px-6 md:px-24 bg-black-rich relative z-10">
+            <div class="flex flex-col md:flex-row gap-16 md:gap-32 items-end">
+                <div class="w-full md:w-1/3">
+                    <div class="h-[1px] w-full bg-white/20 mb-6"></div>
+                    <span class="text-gold text-xs uppercase tracking-[0.2em]">Philosophie</span>
+                </div>
+                <div class="w-full md:w-2/3">
+                    <p class="font-serif text-3xl md:text-5xl leading-tight text-cream opacity-90 reveal-text">
+                        "Un meuble n'est pas un objet. C'est l'âme d'une maison." <br>
+                        <span class="text-white/40 text-2xl md:text-3xl font-sans font-light mt-4 block">
+                            Chez Jaafar, nous sculptons le confort pour créer des pièces qui traversent le temps.
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="collection" class="py-20 px-4 md:px-12 bg-[#0c0c0c] relative z-10">
+            <div class="flex justify-between items-end mb-20 px-2">
+                <h2 class="font-serif text-4xl md:text-6xl text-cream reveal-text">Collection <span class="italic text-gold">2026</span></h2>
+                <a href="#" class="hidden md:block border-b border-white/30 pb-1 text-xs uppercase tracking-widest hover:text-gold hover:border-gold transition">Voir Tout</a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-24">
+                <div class="group cursor-pointer hover-trigger mt-0 md:mt-20">
+                    <div class="aspect-[4/5] overflow-hidden mb-6 relative">
+                        <img src="https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?q=80&w=2574&auto=format&fit=crop" class="w-full h-full object-cover transform scale-100 img-scroll will-change-transform" alt="Chair">
+                    </div>
+                    <div class="flex justify-between items-end border-b border-white/10 pb-4">
+                        <div>
+                            <span class="text-gold text-[10px] uppercase tracking-widest block mb-1">Salon</span>
+                            <h3 class="font-serif text-3xl text-cream group-hover:text-gold transition-colors">Le Fauteuil Zen</h3>
+                        </div>
+                        <span class="font-sans text-sm text-white/60">850 TND</span>
+                    </div>
+                </div>
+
+                <div class="group cursor-pointer hover-trigger">
+                    <div class="aspect-[4/5] overflow-hidden mb-6 relative">
+                        <img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?q=80&w=2670&auto=format&fit=crop" class="w-full h-full object-cover transform scale-100 img-scroll will-change-transform" alt="Sofa">
+                    </div>
+                    <div class="flex justify-between items-end border-b border-white/10 pb-4">
+                        <div>
+                            <span class="text-gold text-[10px] uppercase tracking-widest block mb-1">Living</span>
+                            <h3 class="font-serif text-3xl text-cream group-hover:text-gold transition-colors">Canapé Cloud</h3>
+                        </div>
+                        <span class="font-sans text-sm text-white/60">Sur Mesure</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="atelier" class="py-32 relative overflow-hidden">
+            <div class="absolute inset-0 opacity-30">
+                <img src="https://images.unsplash.com/photo-1581539250439-c96689b516dd?q=80&w=2670&auto=format&fit=crop" class="w-full h-full object-cover grayscale" alt="Craftsmanship">
+            </div>
+            <div class="relative z-10 max-w-4xl mx-auto text-center px-6">
+                <span class="text-gold text-xs uppercase tracking-[0.5em] mb-6 block">Savoir-Faire</span>
+                <h2 class="font-serif text-5xl md:text-7xl text-white mb-10 leading-tight">L'excellence du détail,<br>la passion du bois.</h2>
+            </div>
+        </section>
+
+        <section id="contact" class="h-screen bg-rust flex items-center justify-center relative overflow-hidden">
+            <div class="absolute inset-0 opacity-10" style="background-image: url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22 opacity=%221%22/%3E%3C/svg%3E');"></div>
+            <div class="relative z-10 text-center px-6">
+                <p class="font-sans text-xs text-black/60 uppercase tracking-[0.4em] mb-8">Votre Projet Commence Ici</p>
+                <h2 class="font-serif text-[10vw] leading-none text-black mb-12 hover:italic transition-all duration-500 cursor-pointer hover-trigger">PARLONS<br>DESIGN</h2>
+                <div class="flex flex-col md:flex-row gap-6 justify-center">
+                    <a href="https://www.facebook.com/profile.php?id=100035080945768" target="_blank" class="hover-trigger bg-black text-cream px-12 py-5 text-xs uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-300">Facebook</a>
+                </div>
+            </div>
+        </section>
+        
+        <footer class="bg-black-rich py-12 border-t border-white/5 text-center">
+            <p class="text-[10px] font-sans text-white/30 uppercase tracking-[0.2em]">© 2026 Jaafar Meuble</p>
+        </footer>
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // --- 1. FAILSAFE: Remove loader if JS hangs for 4 seconds ---
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                if (loader && loader.style.display !== 'none' && !loader.classList.contains('loaded')) {
+                    loader.style.opacity = 0;
+                    setTimeout(() => loader.style.display = 'none', 500);
+                    document.body.style.overflow = "auto";
+                }
+            }, 4000);
+
+            // --- 2. SAFE LENIS INIT ---
+            if (typeof Lenis !== "undefined") {
+                const lenis = new Lenis({
+                    duration: 1.2,
+                    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                    direction: 'vertical',
+                    smooth: true,
+                    smoothTouch: false,
+                });
+
+                function raf(time) {
+                    lenis.raf(time);
+                    requestAnimationFrame(raf);
+                }
+                requestAnimationFrame(raf);
+            }
+
+            // --- 3. CURSOR LOGIC ---
+            const cursor = document.querySelector('#cursor');
+            const cursorRing = document.querySelector('#cursor-ring');
+            
+            if (window.matchMedia("(pointer: fine)").matches) {
+                cursor.style.display = 'block';
+                cursorRing.style.display = 'block';
+
+                document.addEventListener('mousemove', (e) => {
+                    if(typeof gsap !== 'undefined') {
+                        gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+                        gsap.to(cursorRing, { x: e.clientX, y: e.clientY, duration: 0.3 });
+                    }
+                });
+
+                const hoverTriggers = document.querySelectorAll('.hover-trigger');
+                hoverTriggers.forEach(trigger => {
+                    trigger.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+                    trigger.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+                });
+            }
+
+            // --- 4. MOBILE MENU ---
+            const openBtn = document.getElementById('open-menu');
+            const closeBtn = document.getElementById('close-menu');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const menuLinks = document.querySelectorAll('.menu-link');
+
+            function toggleMenu() {
+                mobileMenu.classList.toggle('translate-x-full');
+                mobileMenu.classList.toggle('translate-x-0');
+            }
+
+            if(openBtn) openBtn.addEventListener('click', toggleMenu);
+            if(closeBtn) closeBtn.addEventListener('click', toggleMenu);
+            menuLinks.forEach(link => link.addEventListener('click', toggleMenu));
+
+            // --- 5. ANIMATIONS ---
+            if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+                gsap.registerPlugin(ScrollTrigger);
+
+                const tl = gsap.timeline();
+                
+                // Mark loader as officially processed so failsafe doesn't interfere awkwardly
+                document.getElementById('loader').classList.add('loaded');
+
+                tl.to("#loader .line-reveal span", { y: "0%", duration: 1, ease: "power4.out" }) 
+                  .to("#loader-bar", { x: "0%", duration: 1.5, ease: "expo.inOut" }, "-=0.5")
+                  .to("#loader", { y: "-100%", duration: 1.2, ease: "power4.inOut", delay: 0.2 })
+                  .to("header .line-reveal span", { y: "0%", duration: 1, ease: "power4.out", stagger: 0.1 }, "-=0.5") 
+                  .to("#hero-sub", { opacity: 1, y: 0, duration: 1 }, "-=0.5")
+                  .to("#hero-btn", { opacity: 1, y: 0, duration: 1 }, "-=0.8");
+
+                gsap.utils.toArray(".img-scroll").forEach(img => {
+                    gsap.to(img, {
+                        scale: 1.2,
+                        ease: "none",
+                        scrollTrigger: {
+                            trigger: img.parentElement,
+                            start: "top bottom",
+                            end: "bottom top",
+                            scrub: true
+                        }
+                    });
+                });
+
+                gsap.utils.toArray(".reveal-text").forEach(text => {
+                    gsap.from(text, {
+                        y: 50,
+                        opacity: 0,
+                        duration: 1.2,
+                        ease: "power3.out",
+                        scrollTrigger: {
+                            trigger: text,
+                            start: "top 85%"
+                        }
+                    });
+                });
+            } else {
+                // If GSAP fails, just hide loader
+                document.getElementById('loader').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
